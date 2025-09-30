@@ -1,0 +1,16 @@
+{
+  "name": "internship-recommendation-engine",
+  "version": "1.0.0",
+  "description": "A comprehensive Flask web application that intelligently matches candidates with internship opportunities based on their skills, preferences, and current market demand. The system uses advanced recommendation algorithms to provide personalized internship suggestions.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

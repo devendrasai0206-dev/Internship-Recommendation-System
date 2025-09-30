@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recommendations - Internship Recommender</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .recommendation-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+      overflow: hidden;
+      border-left: 5px solid #3498db;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+
+    .card-visual {
+      height: 200px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-visual::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+      opacity: 0.3;
+    }
+
+    .tech-icons {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      padding: 20px;
+    }
+
+    .tech-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      animation: float 3s ease-in-out infinite;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .tech-icon img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .tech-icon .skill-text {
+      font-weight: bold;
+      color: #2c3e50;
+      font-size: 10px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .tech-icon:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    .tech-icon:nth-child(2) {
+      animation-delay: 0.5s;
+    }
+
+    .tech-icon:nth-child(3) {
+      animation-delay: 1s;
+    }
+
+    .tech-icon:nth-child(4) {
+      animation-delay: 1.5s;
+    }
+
+    .tech-icon:nth-child(5) {
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .card-content {
+      padding: 25px;
+    }
+
+    .card-visual.technology {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .card-visual.finance {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .card-visual.healthcare {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .card-visual.marketing {
+      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    .card-visual.education {
+      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+
+    .card-visual.default {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .sector-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Company Image Section Styles */
+    .company-image-section {
+      display: flex;
+      align-items: center;
+      padding: 20px 25px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-bottom: 1px solid #e9ecef;
+      gap: 20px;
+    }
+
+    .company-logo {
+      flex-shrink: 0;
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border: 2px solid #e9ecef;
+    }
+
+    .company-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .default-company-logo {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+
+    .company-initial {
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .company-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .company-name {
+      margin: 0 0 8px 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #2c3e50;
+      line-height: 1.3;
+    }
+
+    .company-tagline {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #6c757d;
+      line-height: 1.4;
+      font-style: italic;
+    }
+
+    .recommendation-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .card-title {
+      color: #2c3e50;
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .score-badge {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 16px;
+      box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+    }
+
+    .card-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #34495e;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-value {
+      color: #2c3e50;
+      font-size: 16px;
+    }
+
+    .stipend-value {
+      color: #27ae60;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .skills-section {
+      margin: 20px 0;
+    }
+
+    .skills-title {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-tag {
+      background: #ecf0f1;
+      color: #2c3e50;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid #bdc3c7;
+      transition: all 0.3s ease;
+    }
+
+    .skill-tag:hover {
+      background: #3498db;
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .matching-skills {
+      background: #d5f4e6;
+      border: 1px solid #27ae60;
+    }
+
+    .matching-skills:hover {
+      background: #27ae60;
+      color: white;
+    }
+
+    .reasons-section {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    .reasons-title {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .reasons-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .reasons-list li {
+      padding: 5px 0;
+      color: #34495e;
+      font-size: 14px;
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .reasons-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #27ae60;
+      font-weight: bold;
+    }
+
+    .description {
+      margin-top: 15px;
+      padding: 15px;
+      background: #e8f4f8;
+      border-radius: 8px;
+      color: #2c3e50;
+      font-style: italic;
+      border-left: 4px solid #3498db;
+    }
+
+    .no-recommendations {
+      text-align: center;
+      padding: 60px 20px;
+      color: #7f8c8d;
+    }
+
+    .no-recommendations h3 {
+      color: #34495e;
+      margin-bottom: 15px;
+    }
+
+    .no-recommendations p {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .recommendations-header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      border-radius: 12px;
+    }
+
+    .recommendations-header h1 {
+      margin: 0 0 10px 0;
+      font-size: 32px;
+    }
+
+    .recommendations-header p {
+      margin: 0;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+      .card-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .card-title {
+        font-size: 20px;
+      }
+
+      .card-info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Your Recommendations</h1>
+      <nav>
+        <a href="{{ url_for('recommendations') }}">Home</a>
+        <a href="{{ url_for('settings') }}">Settings</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+      </nav>
+    </header>
+
+    
+    {% if recommendations %}
+    <div class="recommendations-header">
+      <h1>🎯 Personalized Internship Recommendations</h1>
+      <p>Based on your skills and preferences, here are the best matches for you</p>
+    </div>
+
+    <div class="cards">
+      {% for rec in recommendations %}
+      <div class="recommendation-card">
+        <!-- Visual Header Section -->
+        <div
+          class="card-visual {% if 'technology' in (rec.sector or '').lower() %}technology{% elif 'finance' in (rec.sector or '').lower() %}finance{% elif 'healthcare' in (rec.sector or '').lower() %}healthcare{% elif 'marketing' in (rec.sector or '').lower() %}marketing{% elif 'education' in (rec.sector or '').lower() %}education{% else %}default{% endif %}">
+          <div class="tech-icons">
+            {% set skills_shown = [] %}
+            {% for skill in rec.required_skills[:2] %}
+            {% set skill_lower = skill.lower() %}
+            {% if skill_lower not in skills_shown %}
+            {% set _ = skills_shown.append(skill_lower) %}
+            <div class="tech-icon" title="{{ skill }}">
+              {% if 'python' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python">
+              {% elif 'javascript' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg"
+                alt="JavaScript">
+              {% elif 'java' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java">
+              {% elif 'react' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="React">
+              {% elif 'node' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js">
+              {% elif 'sql' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="SQL">
+              {% elif 'html' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML">
+              {% elif 'css' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS">
+              {% elif 'git' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git">
+              {% elif 'mongodb' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" alt="MongoDB">
+              {% elif 'django' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/django/django-original.svg" alt="Django">
+              {% elif 'flask' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flask/flask-original.svg" alt="Flask">
+              {% elif 'tensorflow' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg"
+                alt="TensorFlow">
+              {% elif 'pandas' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pandas/pandas-original.svg" alt="Pandas">
+              {% elif 'numpy' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/numpy/numpy-original.svg" alt="NumPy">
+              {% elif 'aws' in skill_lower %}
+              <img
+                src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original.svg"
+                alt="AWS">
+              {% elif 'docker' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker">
+              {% elif 'express' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg" alt="Express">
+              {% elif 'angular' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/angular/angular-original.svg" alt="Angular">
+              {% elif 'vue' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vuejs/vuejs-original.svg" alt="Vue.js">
+              {% elif 'php' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg" alt="PHP">
+              {% elif 'ruby' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ruby/ruby-original.svg" alt="Ruby">
+              {% elif 'go' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg" alt="Go">
+              {% elif 'rust' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rust/rust-plain.svg" alt="Rust">
+              {% elif 'swift' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/swift/swift-original.svg" alt="Swift">
+              {% elif 'kotlin' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kotlin/kotlin-original.svg" alt="Kotlin">
+              {% elif 'c++' in skill_lower or 'cplusplus' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++">
+              {% elif 'c#' in skill_lower or 'csharp' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" alt="C#">
+              {% elif 'r' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/r/r-original.svg" alt="R">
+              {% elif 'scala' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/scala/scala-original.svg" alt="Scala">
+              {% elif 'linux' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Linux">
+              {% elif 'windows' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows8/windows8-original.svg"
+                alt="Windows">
+              {% elif 'android' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/android/android-original.svg" alt="Android">
+              {% elif 'ios' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apple/apple-original.svg" alt="iOS">
+              {% elif 'kubernetes' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-original.svg"
+                alt="Kubernetes">
+              {% elif 'jenkins' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jenkins/jenkins-original.svg" alt="Jenkins">
+              {% elif 'mysql' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL">
+              {% elif 'postgresql' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg"
+                alt="PostgreSQL">
+              {% elif 'redis' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg" alt="Redis">
+              {% elif 'firebase' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" alt="Firebase">
+              {% elif 'machine learning' in skill_lower or 'ai' in skill_lower or 'artificial intelligence' in
+              skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg"
+                alt="AI/ML">
+              {% elif 'data analysis' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pandas/pandas-original.svg"
+                alt="Data Analysis">
+              {% elif 'devops' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="DevOps">
+              {% elif 'frontend' in skill_lower or 'front-end' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="Frontend">
+              {% elif 'backend' in skill_lower or 'back-end' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Backend">
+              {% elif 'fullstack' in skill_lower or 'full-stack' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="Full Stack">
+              {% elif 'database' in skill_lower or 'db' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="Database">
+              {% elif 'web' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="Web">
+              {% elif 'mobile' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/android/android-original.svg" alt="Mobile">
+              {% elif 'design' in skill_lower or 'ui' in skill_lower or 'ux' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="Design">
+              {% elif 'security' in skill_lower or 'cybersecurity' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Security">
+              {% elif 'blockchain' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bitcoin/bitcoin-original.svg"
+                alt="Blockchain">
+              {% elif 'game' in skill_lower or 'gaming' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg" alt="Gaming">
+              {% elif 'unity' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg" alt="Unity">
+              {% elif 'testing' in skill_lower or 'qa' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jest/jest-plain.svg" alt="Testing">
+              {% elif 'agile' in skill_lower or 'scrum' in skill_lower %}
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Agile">
+              {% else %}
+              <div class="skill-text">{{ skill[:3].upper() }}</div>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            {% if skills_shown|length < 2 %} {% for i in range(2 - skills_shown|length) %} <div class="tech-icon">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="Tech">
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+        <!-- Sector Badge -->
+        <div class="sector-badge">
+          {{ rec.sector or 'General' }}
+        </div>
+      </div>
+
+      <!-- Company/Internship Image Section -->
+      <div class="company-image-section">
+        <div class="company-logo">
+          {% set company_name = (rec.company or '').lower() %}
+          {% if 'google' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Google-Logo.png" alt="Google Logo"
+            class="company-img">
+          {% elif 'microsoft' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Microsoft-Logo.png" alt="Microsoft Logo"
+            class="company-img">
+          {% elif 'amazon' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Amazon-Logo.png" alt="Amazon Logo"
+            class="company-img">
+          {% elif 'apple' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Apple-Logo.png" alt="Apple Logo"
+            class="company-img">
+          {% elif 'facebook' in company_name or 'meta' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Facebook-Logo.png" alt="Facebook Logo"
+            class="company-img">
+          {% elif 'netflix' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Netflix-Logo.png" alt="Netflix Logo"
+            class="company-img">
+          {% elif 'tesla' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Tesla-Logo.png" alt="Tesla Logo"
+            class="company-img">
+          {% elif 'uber' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Uber-Logo.png" alt="Uber Logo"
+            class="company-img">
+          {% elif 'airbnb' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Airbnb-Logo.png" alt="Airbnb Logo"
+            class="company-img">
+          {% elif 'spotify' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Spotify-Logo.png" alt="Spotify Logo"
+            class="company-img">
+          {% elif 'twitter' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Twitter-Logo.png" alt="Twitter Logo"
+            class="company-img">
+          {% elif 'linkedin' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/LinkedIn-Logo.png" alt="LinkedIn Logo"
+            class="company-img">
+          {% elif 'github' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/GitHub-Logo.png" alt="GitHub Logo"
+            class="company-img">
+          {% elif 'adobe' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Adobe-Logo.png" alt="Adobe Logo"
+            class="company-img">
+          {% elif 'intel' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Intel-Logo.png" alt="Intel Logo"
+            class="company-img">
+          {% elif 'nvidia' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/NVIDIA-Logo.png" alt="NVIDIA Logo"
+            class="company-img">
+          {% elif 'ibm' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/IBM-Logo.png" alt="IBM Logo" class="company-img">
+          {% elif 'oracle' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Oracle-Logo.png" alt="Oracle Logo"
+            class="company-img">
+          {% elif 'salesforce' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Salesforce-Logo.png" alt="Salesforce Logo"
+            class="company-img">
+          {% elif 'paypal' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/PayPal-Logo.png" alt="PayPal Logo"
+            class="company-img">
+          {% elif 'visa' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Visa-Logo.png" alt="Visa Logo"
+            class="company-img">
+          {% elif 'mastercard' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Mastercard-Logo.png" alt="Mastercard Logo"
+            class="company-img">
+          {% elif 'goldman' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Goldman-Sachs-Logo.png" alt="Goldman Sachs Logo"
+            class="company-img">
+          {% elif 'jpmorgan' in company_name or 'jp morgan' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/JPMorgan-Logo.png" alt="JPMorgan Logo"
+            class="company-img">
+          {% elif 'morgan' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Morgan-Stanley-Logo.png"
+            alt="Morgan Stanley Logo" class="company-img">
+          {% elif 'bank' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Bank-Logo.png" alt="Bank Logo"
+            class="company-img">
+          {% elif 'tech' in company_name or 'technology' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Tech-Company-Logo.png" alt="Tech Company Logo"
+            class="company-img">
+          {% elif 'startup' in company_name %}
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Startup-Logo.png" alt="Startup Logo"
+            class="company-img">
+          {% else %}
+          <div class="default-company-logo">
+            <span class="company-initial">{{ (rec.company or 'C')[0].upper() }}</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="company-info">
+          <h3 class="company-name">{{ rec.company or 'Company Name' }}</h3>
+          <p class="company-tagline">
+            {% set sector = (rec.sector or '').lower() %}
+            {% if 'technology' in sector or 'tech' in sector %}
+            Innovating the future through technology
+            {% elif 'finance' in sector %}
+            Empowering financial growth and stability
+            {% elif 'healthcare' in sector or 'medical' in sector %}
+            Advancing healthcare through innovation
+            {% elif 'marketing' in sector %}
+            Driving growth through creative marketing
+            {% elif 'education' in sector %}
+            Shaping minds and building futures
+            {% elif 'consulting' in sector %}
+            Delivering strategic business solutions
+            {% elif 'e-commerce' in sector or 'ecommerce' in sector %}
+            Revolutionizing online commerce
+            {% elif 'gaming' in sector %}
+            Creating immersive gaming experiences
+            {% else %}
+            Building tomorrow's solutions today
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <!-- Card Content -->
+      <div class="card-content">
+        <div class="card-header">
+          <h2 class="card-title">{{ rec.title }}</h2>
+          <div class="score-badge">
+            Match Score:
+            {% if rec.score is number %}
+            {{ "%.1f"|format(rec.score * 100) }}%
+            {% else %}
+            {{ rec.score }}%
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-info">
+          <div class="info-item">
+            <span class="info-label">Company</span>
+            <span class="info-value">{{ rec.company or 'Not specified' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Sector</span>
+            <span class="info-value">{{ rec.sector or 'Not specified' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Location</span>
+            <span class="info-value">{{ rec.location or 'Remote' }}</span>
+          </div>
+          {% if rec.stipend %}
+          <div class="info-item">
+            <span class="info-label">Stipend</span>
+            <span class="info-value stipend-value">
+              {% if rec.stipend is number %}
+              ₹{{ "%.0f"|format(rec.stipend) }}/month
+              {% else %}
+              ₹{{ rec.stipend }}/month
+              {% endif %}
+            </span>
+          </div>
+          {% endif %}
+          {% if rec.duration %}
+          <div class="info-item">
+            <span class="info-label">Duration</span>
+            <span class="info-value">{{ rec.duration }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="skills-section">
+          <div class="skills-title">Required Skills:</div>
+          <div class="skills-list">
+            {% for skill in rec.required_skills %}
+            {% set matching = false %}
+            {% for candidate_skill in session.get('user_skills', '').split(',') %}
+            {% if candidate_skill.strip().lower() in skill.lower() or skill.lower() in candidate_skill.strip().lower()
+            %}
+            {% set matching = true %}
+            {% endif %}
+            {% endfor %}
+            <span class="skill-tag {% if matching %}matching-skills{% endif %}">
+              {{ skill }}
+              {% if matching %} ✓{% endif %}
+            </span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="reasons-section">
+          <div class="reasons-title">Why This Match?</div>
+          <ul class="reasons-list">
+            {% for reason in rec.reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        {% if rec.description %}
+        <div class="description">
+          <strong>Description:</strong> {{ rec.description }}
+        </div>
+        {% endif %}
+      </div> <!-- End card-content -->
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-recommendations">
+    <h3>No Recommendations Found</h3>
+    <p>We couldn't find any internships that match your current skills and preferences.</p>
+    <p>Try updating your profile in <a href="{{ url_for('settings') }}" style="color: #3498db;">Settings</a> to add more
+      skills or change your preferences.</p>
+  </div>
+  {% endif %}
+  </div>
+
+</body>
+
+</html>

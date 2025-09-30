@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Internship Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .toggle-btn:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: #7f8c8d;
+            margin: 0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+            height: 42px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .skills-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .skill-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skill-item:hover {
+            border-color: #3498db;
+            background: #f0f8ff;
+        }
+
+        .skill-item input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .skill-item.selected {
+            border-color: #3498db;
+            background: #e3f2fd;
+        }
+
+        .resume-upload {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 35px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .resume-upload:hover {
+            border-color: #3498db;
+            background: #f0f8ff;
+        }
+
+        .resume-upload.dragover {
+            border-color: #3498db;
+            background: #e3f2fd;
+        }
+
+        .resume-upload input[type="file"] {
+            display: none;
+        }
+
+        .required {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #bdc3c7;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 6px;
+            color: #27ae60;
+            display: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #1f5f8b);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .auth-links a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+        }
+
+        .success-message {
+            background: #e8f5e8;
+            color: #27ae60;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #27ae60;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h1>🚀 Internship Recommendation Engine</h1>
+            <p>Get personalized internship recommendations based on your skills and resume</p>
+        </div>
+
+        <div class="form-toggle">
+            <button type="button" class="toggle-btn active" onclick="showSection('register')">New User -
+                Register</button>
+            <button type="button" class="toggle-btn" onclick="showSection('login')">Existing User - Login</button>
+        </div>
+
+        {% if error %}
+        <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        {% if success %}
+        <div class="success-message">{{ success }}</div>
+        {% endif %}
+
+        <!-- Registration Form -->
+        <div id="register" class="form-section active">
+            <form method="post" enctype="multipart/form-data" id="registerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required value="{{ request.form.get('name', '') }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required value="{{ request.form.get('email', '') }}"
+                            placeholder="Enter your email address">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm Password *</label>
+                        <input type="password" id="confirm_password" name="confirm_password" required
+                            placeholder="Confirm your password">
+                    </div>
+                </div>
+
+                <div class="skills-section">
+                    <h3>🎯 Select Your Skills</h3>
+                    <p>Choose the skills you possess (select multiple)</p>
+                    <div class="skills-grid" id="skillsGrid">
+                        <div class="skill-item">
+                            <input type="checkbox" id="python" name="skills" value="Python">
+                            <label for="python">Python</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="javascript" name="skills" value="JavaScript">
+                            <label for="javascript">JavaScript</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="java" name="skills" value="Java">
+                            <label for="java">Java</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="react" name="skills" value="React">
+                            <label for="react">React</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="sql" name="skills" value="SQL">
+                            <label for="sql">SQL</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="html" name="skills" value="HTML">
+                            <label for="html">HTML</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="css" name="skills" value="CSS">
+                            <label for="css">CSS</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="machine_learning" name="skills" value="Machine Learning">
+                            <label for="machine_learning">Machine Learning</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="data_analysis" name="skills" value="Data Analysis">
+                            <label for="data_analysis">Data Analysis</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="git" name="skills" value="Git">
+                            <label for="git">Git</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="mongodb" name="skills" value="MongoDB">
+                            <label for="mongodb">MongoDB</label>
+                        </div>
+                        <div class="skill-item">
+                            <input type="checkbox" id="django" name="skills" value="Django">
+                            <label for="django">Django</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sector_interest">Preferred Sector</label>
+                        <select id="sector_interest" name="sector_interest">
+                            <option value="">Select your preferred sector</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Education">Education</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Consulting">Consulting</option>
+                            <option value="E-commerce">E-commerce</option>
+                            <option value="Gaming">Gaming</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location_pref">Preferred Location</label>
+                        <select id="location_pref" name="location_pref">
+                            <option value="">Select your preferred location</option>
+
+                            <!-- Remote Work - Indian Cities Only -->
+                            <optgroup label="🏠 Remote (Indian Cities)">
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bangalore">Bangalore, Karnataka</option>
+                                <option value="Hyderabad">Hyderabad, Telangana</option>
+                                <option value="Chennai">Chennai, Tamil Nadu</option>
+                                <option value="Kolkata">Kolkata, West Bengal</option>
+                                <option value="Pune">Pune, Maharashtra</option>
+                                <option value="Ahmedabad">Ahmedabad, Gujarat</option>
+                                <option value="Visakhapatnam">Visakhapatnam, Andhra Pradesh</option>
+                                <option value="Nashik">Nashik, Maharashtra</option>
+                                <option value="Vijayawada">Vijayawada, Andhra Pradesh</option>
+                                <option value="Howrah">Howrah, West Bengal</option>
+                                <option value="Coimbatore">Coimbatore, Tamil Nadu</option>
+                                <option value="Tiruchirappalli">Tiruchirappalli, Tamil Nadu</option>
+                                <option value="Mysore">Mysore, Karnataka</option>
+                                <option value="Kochi">Kochi, Kerala</option>
+                                <option value="Warangal">Warangal, Telangana</option>
+                                <option value="Guntur">Guntur, Andhra Pradesh</option>
+                                <option value="Amaravati">Amaravati, Andhra Pradesh</option>
+                            </optgroup>
+
+                            <!-- On-site - US Cities Only -->
+                            <optgroup label="🏢 On-site (US Cities)">
+                                <option value="New York">New York</option>
+                                <option value="San Francisco">San Francisco</option>
+                                <option value="Los Angeles">Los Angeles</option>
+                                <option value="Chicago">Chicago</option>
+                                <option value="Boston">Boston</option>
+                                <option value="Austin">Austin</option>
+                                <option value="Denver">Denver</option>
+                                <option value="Miami">Miami</option>
+                                <option value="Atlanta">Atlanta</option>
+                                <option value="Dallas">Dallas</option>
+                                <option value="Portland">Portland</option>
+                                <option value="Las Vegas">Las Vegas</option>
+                                <option value="Indianapolis">Indianapolis</option>
+                                <option value="Columbus">Columbus</option>
+                                <option value="Kansas City">Kansas City</option>
+                                <option value="Salt Lake City">Salt Lake City</option>
+                                <option value="Louisville">Louisville</option>
+                                <option value="Richmond">Richmond</option>
+                                <option value="Hartford">Hartford</option>
+                                <option value="Pittsburgh">Pittsburgh</option>
+                            </optgroup>
+
+                            <!-- Hybrid - Both Indian and US Cities -->
+                            <optgroup label="🔄 Hybrid (Indian + US Cities)">
+                                <option value="Hybrid-India">Hybrid - Indian Cities</option>
+                                <option value="Hybrid-US">Hybrid - US Cities</option>
+                                <option value="Hybrid-Global">Hybrid - Global (Any Location)</option>
+                            </optgroup>
+
+                            <option value="Other">Other (Specify in Resume)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>📄 Upload Your Resume <span class="required">*</span></label>
+                    <div class="resume-upload" id="resumeUpload">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">
+                            <strong>Click to upload</strong> or drag and drop your resume here
+                            <br>
+                            <small>Supported formats: PDF, DOC, DOCX (Max 5MB)</small>
+                        </div>
+                        <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    <div class="file-info" id="fileInfo"></div>
+                    <div class="resume-error" id="resumeError"
+                        style="display: none; color: #dc3545; font-size: 14px; margin-top: 5px;"></div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    🚀 Get My Internship Recommendations
+                </button>
+            </form>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login" class="form-section">
+            <form method="post" action="{{ url_for('login_existing') }}" id="loginForm">
+                <div class="form-group">
+                    <label for="login_email">Email Address *</label>
+                    <input type="email" id="login_email" name="email" required placeholder="Enter your email address">
+                </div>
+
+                <div class="form-group">
+                    <label for="login_password">Password *</label>
+                    <input type="password" id="login_password" name="password" required
+                        placeholder="Enter your password">
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    🔐 Login to My Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Toggle between login and registration forms
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all toggle buttons
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Skills selection enhancement
+        document.querySelectorAll('.skill-item').forEach(item => {
+            item.addEventListener('click', function () {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                this.classList.toggle('selected', checkbox.checked);
+            });
+        });
+
+        // Resume upload enhancement
+        const resumeUpload = document.getElementById('resumeUpload');
+        const fileInput = document.getElementById('resume');
+        const fileInfo = document.getElementById('fileInfo');
+
+        resumeUpload.addEventListener('click', () => fileInput.click());
+
+        resumeUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            resumeUpload.classList.add('dragover');
+        });
+
+        resumeUpload.addEventListener('dragleave', () => {
+            resumeUpload.classList.remove('dragover');
+        });
+
+        resumeUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            resumeUpload.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                showFileInfo(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                showFileInfo(e.target.files[0]);
+            }
+        });
+
+        function showFileInfo(file) {
+            const isValidType = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(file.type);
+            const isValidSize = file.size <= 5 * 1024 * 1024; // 5MB
+
+            if (isValidType && isValidSize) {
+                fileInfo.innerHTML = `
+                    <strong>✓ File selected:</strong> ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)
+                `;
+                fileInfo.style.display = 'block';
+                fileInfo.style.background = '#e8f5e8';
+                fileInfo.style.color = '#27ae60';
+            } else {
+                fileInfo.innerHTML = `
+                    <strong>✗ Invalid file:</strong> Please select a PDF, DOC, or DOCX file under 5MB
+                `;
+                fileInfo.style.display = 'block';
+                fileInfo.style.background = '#ffebee';
+                fileInfo.style.color = '#c62828';
+                fileInput.value = '';
+            }
+        }
+
+        // Form validation for registration form
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+
+            // Validate email
+            if (!email) {
+                e.preventDefault();
+                alert('Email address is required!');
+                return false;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                e.preventDefault();
+                alert('Please enter a valid email address!');
+                return false;
+            }
+
+            // Validate password
+            if (!password) {
+                e.preventDefault();
+                alert('Password is required!');
+                return false;
+            }
+
+            if (password.length < 6) {
+                e.preventDefault();
+                alert('Password must be at least 6 characters long!');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+
+            // const skills = document.querySelectorAll('input[name="skills"]:checked');
+            // if (skills.length === 0) {
+            //     e.preventDefault();
+            //     alert('Please select at least one skill!');
+            //     return false;
+            // }
+
+            let selectedSkills = Array.from(skills).map(s => s.value);
+
+            // If no skills selected, you can send empty array to backend
+            // and backend/AI can provide suggestions automatically
+            if (selectedSkills.length === 0) {
+                console.log("No skills selected – AI suggestions will be generated automatically.");
+            }
+
+            // Validate resume upload
+            const resumeFile = document.getElementById('resume').files[0];
+            if (!resumeFile) {
+                e.preventDefault();
+                alert('Resume upload is required!');
+                document.getElementById('resumeError').style.display = 'block';
+                document.getElementById('resumeError').textContent = 'Please upload your resume to continue.';
+                return false;
+            }
+
+            // Validate file type
+            const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+            if (!allowedTypes.includes(resumeFile.type)) {
+                e.preventDefault();
+                alert('Please upload a valid resume file (PDF, DOC, or DOCX)!');
+                document.getElementById('resumeError').style.display = 'block';
+                document.getElementById('resumeError').textContent = 'Only PDF, DOC, and DOCX files are allowed.';
+                return false;
+            }
+
+            // Validate file size (5MB = 5 * 1024 * 1024 bytes)
+            if (resumeFile.size > 5 * 1024 * 1024) {
+                e.preventDefault();
+                alert('Resume file size must be less than 5MB!');
+                document.getElementById('resumeError').style.display = 'block';
+                document.getElementById('resumeError').textContent = 'File size must be less than 5MB.';
+                return false;
+            }
+
+            // Clear any previous error messages
+            document.getElementById('resumeError').style.display = 'none';
+
+            // Location and sector are now optional - no validation needed
+        });
+
+        // Form validation for login form
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            const email = document.getElementById('login_email').value.trim();
+            const password = document.getElementById('login_password').value;
+
+            // Validate email
+            if (!email) {
+                e.preventDefault();
+                alert('Email address is required!');
+                return false;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                e.preventDefault();
+                alert('Please enter a valid email address!');
+                return false;
+            }
+
+            // Validate password
+            if (!password) {
+                e.preventDefault();
+                alert('Password is required!');
+                return false;
+            }
+
+            if (password.length < 6) {
+                e.preventDefault();
+                alert('Password must be at least 6 characters long!');
+                return false;
+            }
+        });
+    </script>
+</body>
+
+</html>

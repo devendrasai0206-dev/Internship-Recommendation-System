@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Internship Recommendation Engine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .settings-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .settings-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .settings-header p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
+        .settings-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+        }
+        
+        .form-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .checkbox-item:hover {
+            background: #e9ecef;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 8px;
+            transform: scale(1.2);
+        }
+        
+        .checkbox-item label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .current-info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .current-info h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .info-item {
+            margin-bottom: 5px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        .info-value {
+            color: #7f8c8d;
+        }
+        
+        .password-section {
+            border-top: 2px solid #ecf0f1;
+            padding-top: 20px;
+        }
+        
+        .password-warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h2>Internship Recommendation Engine</h2>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('recommendations') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('settings') }}" class="nav-link active">Settings</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+            </div>
+        </nav>
+
+        <div class="settings-container">
+            <div class="settings-header">
+                <h1>Settings</h1>
+                <p>Update your profile information and preferences</p>
+            </div>
+
+            {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            {% if success %}
+                <div class="alert alert-success">{{ success }}</div>
+            {% endif %}
+
+            <div class="current-info">
+                <h4>Current Profile Information</h4>
+                <div class="info-item">
+                    <span class="info-label">Name:</span>
+                    <span class="info-value">{{ user.name if user else 'Not available' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ user.email if user else 'Not available' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Current Skills:</span>
+                    <span class="info-value">{{ user.skills if user and user.skills else 'None selected' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Sector Interest:</span>
+                    <span class="info-value">{{ user.sector_interest if user and user.sector_interest else 'None selected' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Location Preference:</span>
+                    <span class="info-value">{{ user.location_pref if user and user.location_pref else 'None selected' }}</span>
+                </div>
+            </div>
+
+            <form method="POST" class="settings-form">
+                <div class="form-section">
+                    <h3>Personal Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" value="{{ user.name if user else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" value="{{ user.email if user else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Skills & Interests</h3>
+                    
+                    <div class="form-group">
+                        <label>Technical Skills</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="python" name="skills" value="Python" 
+                                       {% if user and user.skills and 'Python' in user.skills %}checked{% endif %}>
+                                <label for="python">Python</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="javascript" name="skills" value="JavaScript"
+                                       {% if user and user.skills and 'JavaScript' in user.skills %}checked{% endif %}>
+                                <label for="javascript">JavaScript</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="java" name="skills" value="Java"
+                                       {% if user and user.skills and 'Java' in user.skills %}checked{% endif %}>
+                                <label for="java">Java</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cpp" name="skills" value="C++"
+                                       {% if user and user.skills and 'C++' in user.skills %}checked{% endif %}>
+                                <label for="cpp">C++</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="ml" name="skills" value="Machine Learning"
+                                       {% if user and user.skills and 'Machine Learning' in user.skills %}checked{% endif %}>
+                                <label for="ml">Machine Learning</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="data_analysis" name="skills" value="Data Analysis"
+                                       {% if user and user.skills and 'Data Analysis' in user.skills %}checked{% endif %}>
+                                <label for="data_analysis">Data Analysis</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="web_dev" name="skills" value="Web Development"
+                                       {% if user and user.skills and 'Web Development' in user.skills %}checked{% endif %}>
+                                <label for="web_dev">Web Development</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="mobile_dev" name="skills" value="Mobile Development"
+                                       {% if user and user.skills and 'Mobile Development' in user.skills %}checked{% endif %}>
+                                <label for="mobile_dev">Mobile Development</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="database" name="skills" value="Database Management"
+                                       {% if user and user.skills and 'Database Management' in user.skills %}checked{% endif %}>
+                                <label for="database">Database Management</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cloud" name="skills" value="Cloud Computing"
+                                       {% if user and user.skills and 'Cloud Computing' in user.skills %}checked{% endif %}>
+                                <label for="cloud">Cloud Computing</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="devops" name="skills" value="DevOps"
+                                       {% if user and user.skills and 'DevOps' in user.skills %}checked{% endif %}>
+                                <label for="devops">DevOps</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="uiux" name="skills" value="UI/UX Design"
+                                       {% if user and user.skills and 'UI/UX Design' in user.skills %}checked{% endif %}>
+                                <label for="uiux">UI/UX Design</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Industry Interest</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="tech" name="sector_interest" value="Technology"
+                                       {% if user and user.sector_interest and 'Technology' in user.sector_interest %}checked{% endif %}>
+                                <label for="tech">Technology</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="finance" name="sector_interest" value="Finance"
+                                       {% if user and user.sector_interest and 'Finance' in user.sector_interest %}checked{% endif %}>
+                                <label for="finance">Finance</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="healthcare" name="sector_interest" value="Healthcare"
+                                       {% if user and user.sector_interest and 'Healthcare' in user.sector_interest %}checked{% endif %}>
+                                <label for="healthcare">Healthcare</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="education" name="sector_interest" value="Education"
+                                       {% if user and user.sector_interest and 'Education' in user.sector_interest %}checked{% endif %}>
+                                <label for="education">Education</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="marketing" name="sector_interest" value="Marketing"
+                                       {% if user and user.sector_interest and 'Marketing' in user.sector_interest %}checked{% endif %}>
+                                <label for="marketing">Marketing</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="consulting" name="sector_interest" value="Consulting"
+                                       {% if user and user.sector_interest and 'Consulting' in user.sector_interest %}checked{% endif %}>
+                                <label for="consulting">Consulting</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="ecommerce" name="sector_interest" value="E-commerce"
+                                       {% if user and user.sector_interest and 'E-commerce' in user.sector_interest %}checked{% endif %}>
+                                <label for="ecommerce">E-commerce</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="gaming" name="sector_interest" value="Gaming"
+                                       {% if user and user.sector_interest and 'Gaming' in user.sector_interest %}checked{% endif %}>
+                                <label for="gaming">Gaming</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="media" name="sector_interest" value="Media"
+                                       {% if user and user.sector_interest and 'Media' in user.sector_interest %}checked{% endif %}>
+                                <label for="media">Media</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="nonprofit" name="sector_interest" value="Non-profit"
+                                       {% if user and user.sector_interest and 'Non-profit' in user.sector_interest %}checked{% endif %}>
+                                <label for="nonprofit">Non-profit</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location_pref">Preferred Location</label>
+                        <input type="text" id="location_pref" name="location_pref" 
+                               value="{{ user.location_pref if user else '' }}" 
+                               placeholder="e.g., New York, London, Bangalore">
+                    </div>
+                </div>
+
+                <div class="form-section password-section">
+                    <h3>Change Password</h3>
+                    <div class="password-warning">
+                        <strong>Note:</strong> Leave password fields empty if you don't want to change your password.
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="current_password">Current Password</label>
+                        <input type="password" id="current_password" name="current_password" 
+                               placeholder="Enter current password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="new_password">New Password</label>
+                        <input type="password" id="new_password" name="new_password" 
+                               placeholder="Enter new password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm New Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" 
+                               placeholder="Confirm new password">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                    <a href="{{ url_for('recommendations') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Password confirmation validation
+        document.getElementById('confirm_password').addEventListener('input', function() {
+            const newPassword = document.getElementById('new_password').value;
+            const confirmPassword = this.value;
+            
+            if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+                this.setCustomValidity('Passwords do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const newPassword = document.getElementById('new_password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            const currentPassword = document.getElementById('current_password').value;
+            
+            // If trying to change password, validate all password fields
+            if (newPassword || confirmPassword || currentPassword) {
+                if (!currentPassword) {
+                    alert('Please enter your current password to change it.');
+                    e.preventDefault();
+                    return;
+                }
+                if (!newPassword) {
+                    alert('Please enter a new password.');
+                    e.preventDefault();
+                    return;
+                }
+                if (newPassword !== confirmPassword) {
+                    alert('New passwords do not match.');
+                    e.preventDefault();
+                    return;
+                }
+                if (newPassword.length < 6) {
+                    alert('New password must be at least 6 characters long.');
+                    e.preventDefault();
+                    return;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

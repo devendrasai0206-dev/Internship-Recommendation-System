@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Questionnaire - Internship Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Tell us about your preferences</h1>
+      <p>Help us find the best internships for you by answering a few questions.</p>
+      
+      {% if error %}
+        <div class="alert">{{ error }}</div>
+      {% endif %}
+      
+      <form method="post">
+        <div class="questionnaire-section">
+          <h3>Technical Skills</h3>
+          <p>Select all the skills you have or are interested in:</p>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="skills" value="Python"> Python</label>
+            <label><input type="checkbox" name="skills" value="JavaScript"> JavaScript</label>
+            <label><input type="checkbox" name="skills" value="Java"> Java</label>
+            <label><input type="checkbox" name="skills" value="C++"> C++</label>
+            <label><input type="checkbox" name="skills" value="Machine Learning"> Machine Learning</label>
+            <label><input type="checkbox" name="skills" value="Data Analysis"> Data Analysis</label>
+            <label><input type="checkbox" name="skills" value="Web Development"> Web Development</label>
+            <label><input type="checkbox" name="skills" value="Mobile Development"> Mobile Development</label>
+            <label><input type="checkbox" name="skills" value="Database Management"> Database Management</label>
+            <label><input type="checkbox" name="skills" value="Cloud Computing"> Cloud Computing</label>
+            <label><input type="checkbox" name="skills" value="DevOps"> DevOps</label>
+            <label><input type="checkbox" name="skills" value="UI/UX Design"> UI/UX Design</label>
+          </div>
+        </div>
+
+        <div class="questionnaire-section">
+          <h3>Industry Interest</h3>
+          <p>Which industries interest you most?</p>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="sector_interest" value="Technology"> Technology</label>
+            <label><input type="checkbox" name="sector_interest" value="Finance"> Finance</label>
+            <label><input type="checkbox" name="sector_interest" value="Healthcare"> Healthcare</label>
+            <label><input type="checkbox" name="sector_interest" value="Education"> Education</label>
+            <label><input type="checkbox" name="sector_interest" value="Marketing"> Marketing</label>
+            <label><input type="checkbox" name="sector_interest" value="Consulting"> Consulting</label>
+            <label><input type="checkbox" name="sector_interest" value="E-commerce"> E-commerce</label>
+            <label><input type="checkbox" name="sector_interest" value="Gaming"> Gaming</label>
+            <label><input type="checkbox" name="sector_interest" value="Media"> Media</label>
+            <label><input type="checkbox" name="sector_interest" value="Non-profit"> Non-profit</label>
+          </div>
+        </div>
+
+        <div class="questionnaire-section">
+          <h3>Work Preferences</h3>
+          <p>What type of work environment do you prefer?</p>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="work_type" value="Remote"> Remote Work</label>
+            <label><input type="checkbox" name="work_type" value="Hybrid"> Hybrid (Remote + Office)</label>
+            <label><input type="checkbox" name="work_type" value="On-site"> On-site</label>
+          </div>
+          
+          <label for="location_pref">Preferred Location (if applicable):</label>
+          <input type="text" id="location_pref" name="location_pref" placeholder="e.g., New York, London, Bangalore">
+        </div>
+
+        <div class="questionnaire-section">
+          <h3>Internship Duration</h3>
+          <p>How long would you like your internship to be?</p>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="duration" value="1-3 months"> 1-3 months</label>
+            <label><input type="checkbox" name="duration" value="3-6 months"> 3-6 months</label>
+            <label><input type="checkbox" name="duration" value="6+ months"> 6+ months</label>
+            <label><input type="checkbox" name="duration" value="Flexible"> Flexible</label>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Get My Recommendations</button>
+      </form>
+    </div>
+  </body>
+</html>

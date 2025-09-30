@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Career Roadmap</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: #f6f8fa;
+    }
+    .roadmap-container {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .roadmap-section {
+      margin-bottom: 20px;
+      padding: 20px;
+      background: #f8f9ff;
+      border-left: 4px solid #667eea;
+      border-radius: 8px;
+    }
+    .roadmap-section h4 {
+      color: #764ba2;
+      margin-bottom: 10px;
+    }
+    .roadmap-section ul {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="roadmap-container">
+    <h1>Your Career Roadmap</h1>
+
+    {% if ai_goal_suggestion %}
+      {% set sections = ai_goal_suggestion.split('\n\n') %}
+      {% for section in sections %}
+        {% if section.strip() %}
+          <div class="roadmap-section">
+            {% set lines = section.split('\n') %}
+            {% if lines %}
+              <h4>{{ lines[0] }}</h4>
+              {% for line in lines[1:] %}
+                {% if line.strip().startswith('-') %}
+                  {% if loop.first %}<ul>{% endif %}
+                  <li>{{ line.strip()[1:].strip() }}</li>
+                  {% if loop.last %}</ul>{% endif %}
+                {% else %}
+                  <p>{{ line }}</p>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <div class="roadmap-section">
+        <h4>Getting Started</h4>
+        <p>Upload your resume in the 
+          <a href="{{ url_for('settings') }}" style="color: #667eea; font-weight: 600;">Settings</a> 
+          page to generate your personalized career roadmap.
+        </p>
+        <br>
+        <p>Consider learning popular skills like <strong>Python</strong>, <strong>JavaScript</strong>, or <strong>SQL</strong> 
+           to unlock exciting opportunities in technology, data analysis, or web development.</p>
+        {% if session.get('sector_interest') %}
+          <br>
+          <p>Based on your interest in <strong>{{ session['sector_interest'] }}</strong>, 
+             these skills can help you excel in relevant internships.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('dashboard') }}">⬅ Back to Home</a>
+  </div>
+</body>
+</html>
